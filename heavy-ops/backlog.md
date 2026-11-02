@@ -47,7 +47,7 @@ Diagnostic ecoconception realise avec Lighthouse, GreenIt-Analysis et EcoIndex l
 ## User story 3 — Paginer les donnees cote backend
 
 - Contexte: En tant qu'**operateur dashboard**, je veux **que la file active soit paginee** (20 enregistrements par page plutot que les 366+), afin de **reduire la taille du DOM, la memoire consommee et le temps de rendu**.
-- Objectif: Reduire la taille du DOM sur la vue dashboard mesuree par GreenIt de 366 a ≤ 50 elements
+- Objectif: Reduire la taille du DOM sur la vue dashboard mesuree par GreenIt de 366 a < 100 elements
 - Bonne pratique d eco-conception ciblee: **Pagination des donnees volumineuses** — ne charger et afficher que les donnees visibles
 - KPI associe: Taille du DOM mesuree par GreenIt-Analysis (cible : < 100 elements)
 - Repo ou ecran concerne: Backend `src/index.ts` (route `/api/records`) + Frontend `OpsApp.tsx` (composant `TablePage`)
