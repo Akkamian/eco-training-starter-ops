@@ -110,3 +110,9 @@ Les implémentations seront validées par les critères suivants :
 ---
 
 *Document réalisé dans le cadre du brief éco-conception — Formation CDA Simplon.co — 06/2026*
+
+
+## Point d'étape
+
+US 1 réalisée : ajout d'un bouton de refresh des datas.
+poursuivre avec le gros morceau => paginer les données depuis le backend. 
