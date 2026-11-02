@@ -12,7 +12,19 @@
 
 A partir de l'étude du code existant, l'objectif est de **transformer les constats issus d'une ACV flash** en une **stratégie d'action concrète et priorisée** d'éco-conception, puis de les implémenter sur un environnement technique représentatif.
 
-J'ai choisis ce projet heavy-ops car mon projet chef d'oeuvre CDA consiste en une application journal de restauration de montres vintage. Ce sera donc une application métier qui permettra de s'authentifier et de conserver les traces et notes de restaurations de montres. 
+J'ai choisis ce projet heavy-ops car mon projet chef d'oeuvre CDA consiste en une application journal de restauration de montres vintage. Ce sera donc une application métier qui permettra de s'authentifier et de conserver les traces et notes de restaurations de montres.
+
+### Lien avec ReWind
+
+Cette application s'appelle **ReWind**. Elle n'est pas encore codée : heavy-ops (catégorie « Dashboard / outil métier ») sert donc de **repo miroir**. Le diagnostic ACV flash, les mesures et le plan d'action portent sur heavy-ops ; leurs enseignements sont ensuite transférés à ReWind. Les deux projets ne se recouvrent que partiellement, d'où trois cas :
+
+| Cas | Leviers / constats | Cible ou traitement |
+|-----|--------------------|---------------------|
+| **Testé sur heavy-ops** | Réduire la synchronisation (US #1) ; charger à la demande (US #2, US #3) | 48 → < 5 req/min (-90 %) ; 2 013 → < 600 Ko (-70 %), DOM < 100 |
+| **Transféré à ReWind** (constats non anticipés) | Build de production (US #5), cache HTTP et logs de prod (US #6), CSS mobile first (US #4), vue cockpit simplifiée | Checklist de conception appliquée dès la première ligne de code |
+| **Règle de conception** (non testable sur heavy-ops) | Photos (WebP, redimensionnement, lazy loading), formulaire de consignation, hébergement sobre | -60 % de poids média visé ; 4 étapes maximum ; énergies renouvelables + CDN |
+
+Support de présentation : [slides/rewind-ecoconception.html](./slides/rewind-ecoconception.html) (version PDF : [slides/ReWind.pdf](./slides/ReWind.pdf)). 
 
 ---
 
