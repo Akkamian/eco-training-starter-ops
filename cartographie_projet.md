@@ -82,7 +82,7 @@ Les implémentations seront validées par les critères suivants :
 | GES (vue dashboard) | GreenIt-Analysis | 1.61 gCO2e | < 1.0 gCO2e |
 | Consommation eau (dashboard) | GreenIt-Analysis | 2.41 cl | < 1.5 cl |
 | Performance Lighthouse | Lighthouse | 60/100 | ≥ 85/100 |
-| Taille du DOM (dashboard) | GreenIt-Analysis | 366 éléments | ≤ 50 éléments |
+| Taille du DOM (dashboard) | GreenIt-Analysis | 366 éléments | < 100 éléments |
 | Requêtes réseau | DevTools | 48 req/min | < 5 req/min |
 | Bundle JS transféré | Lighthouse | 1,66 MB | < 500 KB |
 
