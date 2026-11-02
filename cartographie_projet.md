@@ -7,7 +7,7 @@
 - 🔐 Pseudo Authentification (login)
 - 📊 Tableau de bord (dashboard)
 - 📋 Table de données volumineuse (records)
-- 📈 Page d'analytise
+- 📈 Page d'analyse
 - ⚙️ Page de paramètres
 
 A partir de l'étude du code existant, l'objectif est de **transformer les constats issus d'une ACV flash** en une **stratégie d'action concrète et priorisée** d'éco-conception, puis de les implémenter sur un environnement technique représentatif.
