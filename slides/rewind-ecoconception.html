@@ -161,6 +161,8 @@
   .kpi .to { font-size: 34px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   .kpi .arrow { color: var(--accent-secondary); margin: 0 8px; font-size: 24px; }
   .kpi .delta { display: block; font-size: 14px; color: var(--success); margin-top: 4px; }
+  .kpi .eq { display: block; font-size: 16px; color: var(--text); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .kpi .eq b { color: var(--accent); }
 
   @media print {
     @page { size: 1280px 720px; margin: 0; }
@@ -181,8 +183,8 @@
     <div>
       <p class="eyebrow">Projet de fin de formation CDA · Éco-conception</p>
       <h1>Re<span>Wind</span></h1>
-      <p class="tagline">Toutes vos restaurations de montres, étape par étape, à portée de main</p>
-      <p class="lead">Une application dédiée aux passionnés et horlogers amateurs pour consigner leurs projets de restauration avec des photos à chaque étape, les informations clés sur la montre et des comparatifs avant/après, puis suivre leurs reventes.</p>
+      <p class="tagline">Toutes vos restaurations de montres à portée de main</p>
+      <p class="lead">Une application dédiée aux passionnés et horlogers amateurs pour consigner leurs projets de restauration avec des photos à chaque étape, les informations clés sur la montre et des comparatifs de performance du mouvement avant/après, puis suivre leurs reventes.</p>
       <p class="meta"><b>Cadrage éco-conception</b> : de l'ACV flash au plan d'action sur 6 mois<br>Clément Martin · Simplon.co · 6 novembre 2026</p>
     </div>
     <svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
@@ -207,7 +209,7 @@
   <header>
     <p class="eyebrow"><b>01</b> Le projet</p>
     <h1>Une application pour les horlogers amateurs</h1>
-    <p class="lead">ReWind permettra aux restaurateurs de montres de documenter leurs projets, de la photo du démontage au comparatif avant/après.</p>
+    <p class="lead">ReWind permettra aux restaurateurs de montres de documenter leurs projets, de la photo du démontage du mouvement au comparatif avant/après.</p>
   </header>
   <div class="body">
     <div class="grid g3">
@@ -244,7 +246,7 @@
       <div class="card"><span class="num">1</span><h3>Photos haute résolution</h3><p>Les photos d'étapes, conservées sans compression ni format moderne, alourdiraient le stockage et les transferts.</p></div>
       <div class="card"><span class="num">2</span><h3>Synchronisation excessive</h3><p>Une synchronisation trop fréquente des données de suivi multiplierait les requêtes inutiles entre appareils.</p></div>
       <div class="card"><span class="num">3</span><h3>Galeries chargées en entier</h3><p>Charger des collections entières de montres, au lieu des seuls éléments nécessaires, gaspillerait données et mémoire.</p></div>
-      <div class="card"><span class="num">4</span><h3>Formulaire trop long</h3><p>Multiplier les étapes du parcours de création ou d'édition ajouterait écrans, requêtes et saisies superflus.</p></div>
+      <div class="card"><span class="num">4</span><h3>Parcours utilisateur trop sinueux</h3><p>Multiplier les étapes des parcours de création ou d'édition ajouterait écrans, des requêtes et des saisies superflus.</p></div>
     </div>
     <p class="note"><span class="badge design">Hypothèses de conception</span>&nbsp; Ces hypothèses sont confrontées aux constats de heavy-ops à la section 05 : certaines y sont testées, les autres deviennent des règles de conception.</p>
   </div>
@@ -299,7 +301,7 @@
       </div>
       <div class="finds">
         <div class="card find"><h3>Polling intensif</h3><p><b>4 appels API toutes les 5 s</b>, soit 48 requêtes par minute.</p></div>
-        <div class="card find"><h3>JavaScript surdimensionné</h3><p><b>1,66 Mo transférés, dont 50 % inutilisés</b> : React tourne en mode développement.</p></div>
+        <div class="card find"><h3>Chargement intégral des données</h3><p><b>4 endpoints appelés au montage</b> et liste complète chargée d'un coup, sans pagination.</p></div>
         <div class="card find"><h3>Cache HTTP désactivé</h3><p><b>« no-store » sur toutes les routes</b> : aucune mise en cache côté client.</p></div>
       </div>
     </div>
@@ -329,10 +331,10 @@
         <span class="badge transfer">Transféré à ReWind</span>
         <h3>Constats heavy-ops non anticipés</h3>
         <ul class="plist">
-          <li><b>Build de production</b><span>US5 · bundle JS minifié</span></li>
           <li><b>Cache HTTP et logs de prod</b><span>US6</span></li>
           <li><b>CSS mobile first</b><span>US4</span></li>
           <li><b>Vue cockpit simplifiée</b><span>moins de redondances, de re-renders</span></li>
+          <li><b>Build de production</b><span>US5 · bundle JS minifié</span></li>
         </ul>
       </div>
       <div class="card c3">
@@ -416,11 +418,6 @@
         <tr><td><span class="us">US6</span> Cache HTTP et logs de prod</td><td>Mise en cache</td><td>Lighthouse Best Practices</td><td class="tgt">→ 100/100</td><td class="prio-m">Moyenne</td></tr>
       </tbody>
     </table>
-    <div class="kpis">
-      <div class="card kpi"><small>EcoIndex cockpit</small><span class="from">69,73</span><span class="arrow">→</span><span class="to">≥ 80</span> <span class="delta">note C → B</span></div>
-      <div class="card kpi"><small>GES</small><span class="from">1,61</span><span class="arrow">→</span><span class="to">&lt; 1,0</span> <span class="delta">gCO2e</span></div>
-      <div class="card kpi"><small>Lighthouse performance</small><span class="from">60</span><span class="arrow">→</span><span class="to">≥ 85</span> <span class="delta">/ 100</span></div>
-    </div>
     <p class="src">Suivi : mesures en fin de mois avec EcoIndex, GreenIt-Analysis et Lighthouse · bilan avant/après en M6.</p>
   </div>
   <footer class="foot"><span><span class="brand">ReWind</span> · éco-conception</span><span>8 / 10</span></footer>
@@ -434,8 +431,8 @@
   </header>
   <div class="body">
     <div class="kpis">
-      <div class="card kpi"><small>Émissions (GES)</small><span class="from">1,61</span><span class="arrow">→</span><span class="to">&lt; 1,0</span> <span class="delta">gCO2e par vue cockpit · environ −38 %</span></div>
-      <div class="card kpi"><small>Consommation d'eau</small><span class="from">2,41</span><span class="arrow">→</span><span class="to">&lt; 1,5</span> <span class="delta">cl par vue cockpit · environ −38 %</span></div>
+      <div class="card kpi"><small>Émissions (GES)</small><span class="from">1,61</span><span class="arrow">→</span><span class="to">&lt; 1,0</span> <span class="delta">gCO2e par vue cockpit · environ −38 %</span><span class="eq">≈ <b>1 100 km</b> en voiture évités par an</span></div>
+      <div class="card kpi"><small>Consommation d'eau</small><span class="from">2,41</span><span class="arrow">→</span><span class="to">&lt; 1,5</span> <span class="delta">cl par vue cockpit · environ −38 %</span><span class="eq">≈ <b>95 douches</b> économisées par an</span></div>
       <div class="card kpi"><small>EcoIndex</small><span class="from">69,73</span><span class="arrow">→</span><span class="to">≥ 80</span> <span class="delta">note C → B</span></div>
     </div>
     <div class="grid g3">
@@ -443,7 +440,7 @@
       <div class="card"><h3>Cycle de vie</h3><p>Moins de ressources serveur : durée de vie des équipements prolongée, moins de déchets numériques.</p></div>
       <div class="card"><h3>Scalabilité durable</h3><p>Le coût environnemental croît moins vite que l'usage du service.</p></div>
     </div>
-    <p class="note">Cibles mesurées sur heavy-ops : elles deviennent la checklist de conception de ReWind et seront re-mesurées dès ses premiers écrans.</p>
+    <p class="note">Cibles mesurées sur heavy-ops : elles deviennent la checklist de conception de ReWind et seront re-mesurées dès ses premiers écrans.<br>Équivalences : ordres de grandeur pour 1 000 consultations par jour (voiture ≈ 0,2 kgCO2e/km, douche ≈ 35 l).</p>
   </div>
   <footer class="foot"><span><span class="brand">ReWind</span> · éco-conception</span><span>9 / 10</span></footer>
 </section>
@@ -454,7 +451,7 @@
     <div>
       <p class="eyebrow">Conclusion</p>
       <h1 style="font-size:52px">Une restauration horlogère plus <span>légère</span>, mesurable et durable</h1>
-      <p class="lead" style="margin-top:var(--space-5)">ReWind documente la restauration de montres anciennes en visant une plateforme sobre dès la conception : <b style="color:var(--accent)">−90&nbsp;%</b> de requêtes périodiques et <b style="color:var(--accent)">−70&nbsp;%</b> de volume initial mesurés sur heavy-ops, <b style="color:var(--accent)">−60&nbsp;%</b> de poids média visé pour les photos.</p>  
+      <p class="lead" style="margin-top:var(--space-5)">ReWind n'est pas encore codée. L'objectif est de partir des constats et des apprentissages de l'analyse de <b>heavy-ops</b> pour concevoir dès le départ une web app plus sobre : <b style="color:var(--accent)">limiter les requêtes périodiques</b>, <b style="color:var(--accent)">maîtriser le poids des photos</b> et <b style="color:var(--accent)">utiliser intelligemment le cache</b>.</p>
       <p class="meta">Dépôt : <b>github.com/Akkamian/eco-training-starter-ops</b><br>Clément Martin · Simplon.co</p>
     </div>
     <svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
