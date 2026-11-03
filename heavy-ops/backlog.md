@@ -36,9 +36,9 @@ Diagnostic écoconception réalisé avec Lighthouse, GreenIt-Analysis et EcoInde
 
 ## User story 2 - Charger les données par page (lazy loading)
 
-- Contexte: En tant qu'**utilisateur dashboard**, je veux **que seules les données necessaires a la page active soient chargées** (et non les 4 endpoints simultanement au montage), afin de **réduire le volume de données transférées et travailler sur une application réactive**.
+- Contexte: En tant qu'**utilisateur dashboard**, je veux **que seules les données nécessaires à la page active soient chargées** (et non les 4 endpoints simultanement au montage), afin de **réduire le volume de données transférées et travailler sur une application réactive**.
 - Objectif: réduire le volume de données transféré au chargement initial de 70 % (passer de ~2 013 Ko a < 600 Ko sur la vue dashboard)
-- Bonne pratique d éco-conception ciblée: **Chargement a la demande de type lazy loading** - ne charger que les données utiles a la page active
+- Bonne pratique d'éco-conception ciblée: **Chargement a la demande de type lazy loading** - ne charger que les données utiles à la page active
 - KPI associé: Taille de la page (Ko) mesurée par GreenIt-Analysis (cible : < 600 Ko sur la vue dashboard)
 - Repo ou écran concerné: Frontend `OpsApp.tsx` (useEffect centralisé ligne 633-655, tous les composants de page)
 - Critère de réussite: Le composant `DashboardPage` ne charge que `/api/dashboard`, `TablePage` ne charge que `/api/records`, `AnalyticsPage` ne charge que `/api/analytics` ; le chargement est déclenché par la navigation et non par le montage initial de `OpsApp`
