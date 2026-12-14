@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
 
 type SummaryCard = { label: string; value: string };
@@ -86,10 +86,14 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
 // et se rejoue quand refreshKey change (bouton « Actualiser »).
 function useFetchJson<T>(url: string, refreshKey: number) {
   const [result, setResult] = useState<{ url: string; data?: T; error?: string } | null>(null);
+  const lastRefreshKey = useRef(refreshKey);
 
   useEffect(() => {
+    // Un clic sur « Actualiser » doit contourner le cache HTTP (max-age côté backend), pas seulement relancer la requête.
+    const forceRefresh = lastRefreshKey.current !== refreshKey;
+    lastRefreshKey.current = refreshKey;
     const controller = new AbortController();
-    fetchJson<T>(url, { signal: controller.signal })
+    fetchJson<T>(url, { signal: controller.signal, cache: forceRefresh ? 'reload' : 'default' })
       .then((data) => setResult({ url, data }))
       .catch((fetchError) => {
         if (!controller.signal.aborted) {

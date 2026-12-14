@@ -47,14 +47,19 @@ function summarizeRecords() {
   return { statusCounts, teams, urgentRecords };
 }
 
+const QUASI_STATIC_CACHE = 'public, max-age=60';
+
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use((req, _res, next) => {
-  console.log('[ops-api] ' + req.method + ' ' + req.url);
-  next();
-});
-app.use('/assets', express.static(path.join(projectRoot, 'assets'), { maxAge: 0 }));
+// Pas de log de chaque requête en production (coût CPU/IO inutile).
+if (process.env.NODE_ENV !== 'production') {
+  app.use((req, _res, next) => {
+    console.log('[ops-api] ' + req.method + ' ' + req.url);
+    next();
+  });
+}
+app.use('/assets', express.static(path.join(projectRoot, 'assets'), { maxAge: '1y', immutable: true }));
 app.use((_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
   next();
@@ -76,6 +81,7 @@ app.get('/api/dashboard', (_req, res) => {
 });
 
 app.get('/api/records', (req, res) => {
+  res.setHeader('Cache-Control', QUASI_STATIC_CACHE);
   const records = readJson('data/records.json') as unknown[];
   const limit = Math.min(Math.max(parseInt(String(req.query.limit), 10) || 20, 1), 100);
   const page = Math.max(parseInt(String(req.query.page), 10) || 1, 1);
@@ -87,6 +93,7 @@ app.get('/api/analytics', (_req, res) => {
 });
 
 app.get('/api/settings', (_req, res) => {
+  res.setHeader('Cache-Control', QUASI_STATIC_CACHE);
   const analytics = readJson('data/analytics.json');
   res.json(analytics.settings);
 });
