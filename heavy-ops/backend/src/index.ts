@@ -59,7 +59,6 @@ if (process.env.NODE_ENV !== 'production') {
     next();
   });
 }
-app.use('/assets', express.static(path.join(projectRoot, 'assets'), { maxAge: '1y', immutable: true }));
 app.use((_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
   next();
