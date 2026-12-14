@@ -11,6 +11,42 @@ function readJson(relativePath: string) {
   return JSON.parse(readFileSync(path.join(projectRoot, relativePath), 'utf8'));
 }
 
+type RecordRow = { team: string; status: string; score: number; history: unknown[] };
+
+// Agrégats calculés côté serveur pour que le front n'ait pas à télécharger toute la liste des dossiers.
+function summarizeRecords() {
+  const records = readJson('data/records.json') as RecordRow[];
+  const statusCounts: Record<string, number> = {};
+  const buckets: Record<string, { total: number; scoreTotal: number; warningCount: number; reviewCount: number }> = {};
+
+  for (const record of records) {
+    statusCounts[record.status] = (statusCounts[record.status] ?? 0) + 1;
+
+    const bucket = (buckets[record.team] ??= { total: 0, scoreTotal: 0, warningCount: 0, reviewCount: 0 });
+    bucket.total += 1;
+    bucket.scoreTotal += record.score;
+    if (record.status === 'warning') bucket.warningCount += 1;
+    if (record.status === 'review') bucket.reviewCount += 1;
+  }
+
+  const teams = Object.entries(buckets)
+    .map(([key, bucket]) => ({
+      key,
+      total: bucket.total,
+      average: Math.round(bucket.scoreTotal / bucket.total),
+      warningCount: bucket.warningCount,
+      reviewCount: bucket.reviewCount
+    }))
+    .sort((left, right) => right.average - left.average);
+
+  const urgentRecords = records
+    .filter((record) => record.status !== 'ok' || record.score >= 70)
+    .sort((left, right) => right.score + right.history.length * 4 - (left.score + left.history.length * 4))
+    .slice(0, 6);
+
+  return { statusCounts, teams, urgentRecords };
+}
+
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -34,6 +70,7 @@ app.get('/api/dashboard', (_req, res) => {
     summary: analytics.summary,
     charts: analytics.charts,
     logs: analytics.logs.slice(0, 20),
+    ...summarizeRecords(),
     generatedAt: new Date().toISOString()
   });
 });
@@ -43,7 +80,7 @@ app.get('/api/records', (_req, res) => {
 });
 
 app.get('/api/analytics', (_req, res) => {
-  res.json(readJson('data/analytics.json'));
+  res.json({ ...readJson('data/analytics.json'), ...summarizeRecords() });
 });
 
 app.get('/api/settings', (_req, res) => {

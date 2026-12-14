@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
 
 type SummaryCard = { label: string; value: string };
-type DashboardPayload = {
+type DashboardPayload = RecordSummary & {
   summary: SummaryCard[];
   charts: Array<{ label: string; points: number[] }>;
   logs: Array<{ level: string; message: string; source: string }>;
@@ -23,7 +23,7 @@ type SettingsPayload = {
   autoRefresh: boolean;
   retainedWidgets: string[];
 };
-type AnalyticsPayload = {
+type AnalyticsPayload = RecordSummary & {
   summary: SummaryCard[];
   charts: Array<{ label: string; points: number[] }>;
   logs: Array<{ level: string; message: string; source: string }>;
@@ -42,6 +42,13 @@ type StatusSnapshot = {
   label: string;
   count: number;
   tone: string;
+};
+// Agrégats calculés par le backend (/api/dashboard et /api/analytics) : le front ne télécharge plus tous les dossiers.
+type TeamStats = Omit<TeamSnapshot, 'label'>;
+type RecordSummary = {
+  statusCounts: Record<string, number>;
+  teams: TeamStats[];
+  urgentRecords: RecordRow[];
 };
 
 const TEAM_LABELS: Record<string, string> = {
@@ -74,6 +81,48 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+// Chargement à la demande : la requête part au montage du composant (donc à la navigation)
+// et se rejoue quand refreshKey change (bouton « Actualiser »).
+function useFetchJson<T>(url: string, refreshKey: number) {
+  const [result, setResult] = useState<{ url: string; data?: T; error?: string } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchJson<T>(url, { signal: controller.signal })
+      .then((data) => setResult({ url, data }))
+      .catch((fetchError) => {
+        if (!controller.signal.aborted) {
+          setResult({ url, error: fetchError instanceof Error ? fetchError.message : 'Chargement impossible' });
+        }
+      });
+    return () => controller.abort();
+  }, [url, refreshKey]);
+
+  // Le routeur réutilise la même instance de RemotePage d'une route à l'autre : on ignore
+  // un résultat qui vient d'une autre URL pour ne jamais afficher les données de la page précédente.
+  const current = result?.url === url ? result : null;
+  return { data: current?.data ?? null, error: current?.error ?? null };
+}
+
+function RemotePage<T>({
+  url,
+  refreshKey,
+  fallback = <p>Chargement...</p>,
+  children
+}: {
+  url: string;
+  refreshKey: number;
+  fallback?: ReactNode;
+  children: (data: T) => ReactNode;
+}) {
+  const { data, error } = useFetchJson<T>(url, refreshKey);
+
+  if (data) {
+    return <>{children(data)}</>;
+  }
+  return error ? <p className="ops-inline-error">{error}</p> : <>{fallback}</>;
+}
+
 function formatDateTime(value: string) {
   return new Intl.DateTimeFormat('fr-FR', {
     day: '2-digit',
@@ -100,6 +149,19 @@ function statusInfo(status: string) {
 
 function teamLabel(team: string) {
   return TEAM_LABELS[team] ?? team;
+}
+
+function toStatusSummary(statusCounts: Record<string, number>): StatusSnapshot[] {
+  return Object.keys(STATUS_META).map((key) => ({
+    key,
+    label: STATUS_META[key].label,
+    tone: STATUS_META[key].tone,
+    count: statusCounts[key] ?? 0
+  }));
+}
+
+function toTeamSnapshots(teams: TeamStats[]): TeamSnapshot[] {
+  return teams.map((team) => ({ ...team, label: teamLabel(team.key) }));
 }
 
 function LoginPage({ onAuthenticate }: { onAuthenticate: (token: string) => void }) {
@@ -627,98 +689,21 @@ function SettingsPage({ settings }: { settings: SettingsPayload }) {
   );
 }
 
-export default function OpsApp() {
-  const [sessionToken, setSessionToken] = useState<string | null>(() => window.localStorage.getItem('ops-session'));
-  const [dashboard, setDashboard] = useState<DashboardPayload | null>(null);
-  const [records, setRecords] = useState<RecordRow[]>([]);
-  const [settings, setSettings] = useState<SettingsPayload | null>(null);
-  const [analytics, setAnalytics] = useState<AnalyticsPayload | null>(null);
-
-  const loadData = () => {
-    if (!sessionToken) {
-      return;
-    }
-    Promise.all([
-        fetchJson<DashboardPayload>('/api/dashboard'),
-        fetchJson<RecordRow[]>('/api/records'),
-        fetchJson<SettingsPayload>('/api/settings'),
-        fetchJson<AnalyticsPayload>('/api/analytics')
-      ]).then(([dashboardPayload, recordPayload, settingsPayload, analyticsPayload]) => {
-        setDashboard(dashboardPayload);
-        setRecords(recordPayload);
-        setSettings(settingsPayload);
-        setAnalytics(analyticsPayload);
-      });
-  };
-
-  useEffect(() => {
-    loadData();
-  }, [sessionToken]);
-
-  const statusSummary = useMemo<StatusSnapshot[]>(() => {
-    const counts = records.reduce<Record<string, number>>((accumulator, record) => {
-      accumulator[record.status] = (accumulator[record.status] ?? 0) + 1;
-      return accumulator;
-    }, {});
-
-    return Object.keys(STATUS_META).map((key) => ({
-      key,
-      label: STATUS_META[key].label,
-      tone: STATUS_META[key].tone,
-      count: counts[key] ?? 0
-    }));
-  }, [records]);
-
-  const teamSummary = useMemo<TeamSnapshot[]>(() => {
-    const buckets = records.reduce<
-      Record<string, { total: number; scoreTotal: number; warningCount: number; reviewCount: number }>
-    >((accumulator, record) => {
-      if (!accumulator[record.team]) {
-        accumulator[record.team] = { total: 0, scoreTotal: 0, warningCount: 0, reviewCount: 0 };
-      }
-
-      accumulator[record.team].total += 1;
-      accumulator[record.team].scoreTotal += record.score;
-      if (record.status === 'warning') {
-        accumulator[record.team].warningCount += 1;
-      }
-      if (record.status === 'review') {
-        accumulator[record.team].reviewCount += 1;
-      }
-
-      return accumulator;
-    }, {});
-
-    return Object.entries(buckets)
-      .map(([key, bucket]) => ({
-        key,
-        label: teamLabel(key),
-        total: bucket.total,
-        average: Math.round(bucket.scoreTotal / bucket.total),
-        warningCount: bucket.warningCount,
-        reviewCount: bucket.reviewCount
-      }))
-      .sort((left, right) => right.average - left.average);
-  }, [records]);
-
-  const urgentRecords = useMemo(() => {
-    return [...records]
-      .filter((record) => record.status !== 'ok' || record.score >= 70)
-      .sort((left, right) => right.score + right.history.length * 4 - (left.score + left.history.length * 4))
-      .slice(0, 6);
-  }, [records]);
-
-  if (!sessionToken) {
-    return <LoginPage onAuthenticate={setSessionToken} />;
-  }
-
-  if (!dashboard || !settings || !analytics) {
-    return <main className="ops-loading-shell"><p>Chargement du cockpit...</p></main>;
-  }
+function Cockpit({
+  dashboard,
+  refreshKey,
+  onRefresh
+}: {
+  dashboard: DashboardPayload;
+  refreshKey: number;
+  onRefresh: () => void;
+}) {
+  const statusSummary = useMemo(() => toStatusSummary(dashboard.statusCounts), [dashboard.statusCounts]);
+  const teamSummary = useMemo(() => toTeamSnapshots(dashboard.teams), [dashboard.teams]);
 
   return (
     <div className="ops-app">
-      <Sidebar summary={dashboard.summary} statusSummary={statusSummary} loadDataFunction={loadData} />
+      <Sidebar summary={dashboard.summary} statusSummary={statusSummary} loadDataFunction={onRefresh} />
       <main className="ops-content">
         <Routes>
           <Route
@@ -728,18 +713,64 @@ export default function OpsApp() {
                 dashboard={dashboard}
                 statusSummary={statusSummary}
                 teamSummary={teamSummary}
-                urgentRecords={urgentRecords}
+                urgentRecords={dashboard.urgentRecords}
               />
             }
           />
-          <Route path="/table" element={<TablePage records={records} />} />
+          <Route
+            path="/table"
+            element={
+              <RemotePage<RecordRow[]> url="/api/records" refreshKey={refreshKey}>
+                {(records) => <TablePage records={records} />}
+              </RemotePage>
+            }
+          />
           <Route
             path="/analytics"
-            element={<AnalyticsPage analytics={analytics} teamSummary={teamSummary} urgentRecords={urgentRecords} />}
+            element={
+              <RemotePage<AnalyticsPayload> url="/api/analytics" refreshKey={refreshKey}>
+                {(analytics) => (
+                  <AnalyticsPage
+                    analytics={analytics}
+                    teamSummary={toTeamSnapshots(analytics.teams)}
+                    urgentRecords={analytics.urgentRecords}
+                  />
+                )}
+              </RemotePage>
+            }
           />
-          <Route path="/settings" element={<SettingsPage settings={settings} />} />
+          <Route
+            path="/settings"
+            element={
+              <RemotePage<SettingsPayload> url="/api/settings" refreshKey={refreshKey}>
+                {(settings) => <SettingsPage settings={settings} />}
+              </RemotePage>
+            }
+          />
         </Routes>
       </main>
     </div>
+  );
+}
+
+export default function OpsApp() {
+  const [sessionToken, setSessionToken] = useState<string | null>(() => window.localStorage.getItem('ops-session'));
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  if (!sessionToken) {
+    return <LoginPage onAuthenticate={setSessionToken} />;
+  }
+
+  // Seul /api/dashboard est chargé pour l'enveloppe (sidebar + vue générale) ; chaque autre page charge sa donnée à la navigation.
+  return (
+    <RemotePage<DashboardPayload>
+      url="/api/dashboard"
+      refreshKey={refreshKey}
+      fallback={<main className="ops-loading-shell"><p>Chargement du cockpit...</p></main>}
+    >
+      {(dashboard) => (
+        <Cockpit dashboard={dashboard} refreshKey={refreshKey} onRefresh={() => setRefreshKey((key) => key + 1)} />
+      )}
+    </RemotePage>
   );
 }
