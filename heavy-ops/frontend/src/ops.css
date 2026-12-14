@@ -1,15 +1,11 @@
 :root {
-  --ops-bg: #0c1720;
   --ops-surface: rgba(17, 30, 42, 0.92);
-  --ops-surface-strong: #122230;
   --ops-panel-alt: rgba(13, 24, 34, 0.9);
   --ops-text: #edf6fb;
   --ops-muted: #93a9b8;
   --ops-line: rgba(237, 246, 251, 0.08);
   --ops-accent: #ff9f43;
-  --ops-accent-soft: rgba(255, 159, 67, 0.14);
   --ops-teal: #2bb7a4;
-  --ops-red: #ff6b57;
   --ops-yellow: #f4c95d;
   color: var(--ops-text);
   background:
@@ -54,7 +50,6 @@ a {
 .ops-sidebar-card,
 .ops-record-button,
 .ops-detail-card,
-.ops-status-pill,
 .ops-watch-card,
 .ops-log-entry {
   border: 1px solid var(--ops-line);
@@ -131,10 +126,6 @@ a {
   gap: 16px;
 }
 
-.ops-chip-row {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .ops-chip-row span,
 .ops-generated-at,
 .ops-status-pill {
@@ -163,14 +154,11 @@ a {
   margin: 0 auto;
   padding: 24px;
   display: grid;
-  grid-template-columns: 280px 1fr;
   gap: 24px;
 }
 
 .ops-sidebar {
   padding: 20px;
-  position: sticky;
-  top: 20px;
   align-self: start;
   display: grid;
   gap: 20px;
@@ -316,24 +304,8 @@ a {
   font-size: clamp(2.1rem, 3vw, 3.2rem);
 }
 
-.ops-summary-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.ops-summary-grid.compact {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .ops-summary-card.compact strong {
   font-size: 1.2rem;
-}
-
-.ops-main-grid {
-  grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.7fr);
-}
-
-.ops-chart-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .ops-trend-card,
@@ -380,7 +352,7 @@ a {
   width: 100%;
   display: block;
   border-radius: 999px 999px 0 0;
-  background: linear-gradient(180deg, var(--ops-accent), #f4c95d);
+  background: linear-gradient(180deg, var(--ops-accent), var(--ops-yellow));
 }
 
 .ops-log-panel,
@@ -392,10 +364,6 @@ a {
 .ops-log-entry {
   display: grid;
   gap: 10px;
-}
-
-.ops-health-layout {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .ops-team-row {
@@ -421,14 +389,6 @@ a {
   gap: 10px;
 }
 
-.ops-watch-card.compact small {
-  color: var(--ops-muted);
-}
-
-.ops-records-grid {
-  grid-template-columns: minmax(360px, 0.9fr) minmax(0, 1.1fr);
-}
-
 .ops-record-list {
   display: grid;
   gap: 12px;
@@ -439,7 +399,6 @@ a {
   display: grid;
   gap: 12px;
   text-align: left;
-  background: var(--ops-surface);
   cursor: pointer;
 }
 
@@ -469,10 +428,6 @@ a {
   background: rgba(26, 48, 57, 0.94);
 }
 
-.ops-record-meta {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .ops-progress-bar {
   height: 8px;
   border-radius: 999px;
@@ -491,10 +446,6 @@ a {
 .ops-record-detail {
   display: grid;
   gap: 18px;
-}
-
-.ops-detail-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .ops-detail-card {
@@ -517,11 +468,6 @@ a {
   color: var(--ops-muted);
 }
 
-.ops-analytics-grid,
-.ops-settings-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .ops-ranking-list,
 .ops-signal-list {
   align-content: start;
@@ -539,23 +485,50 @@ a {
   overflow: hidden;
 }
 
-@media (max-width: 1180px) {
-  .ops-app,
-  .ops-main-grid,
-  .ops-health-layout,
-  .ops-records-grid,
-  .ops-analytics-grid,
-  .ops-settings-grid,
-  .ops-chart-grid,
-  .ops-summary-grid,
-  .ops-summary-grid.compact,
+@media (min-width: 480px) {
   .ops-chip-row,
-  .ops-detail-grid,
   .ops-record-meta {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ops-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .ops-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ops-chart-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ops-app {
+    grid-template-columns: 280px 1fr;
   }
 
   .ops-sidebar {
-    position: static;
+    position: sticky;
+    top: 20px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .ops-main-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.7fr);
+  }
+
+  .ops-records-grid {
+    grid-template-columns: minmax(360px, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  .ops-health-layout,
+  .ops-analytics-grid,
+  .ops-settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
