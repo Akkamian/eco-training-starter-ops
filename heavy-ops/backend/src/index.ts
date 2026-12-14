@@ -75,8 +75,11 @@ app.get('/api/dashboard', (_req, res) => {
   });
 });
 
-app.get('/api/records', (_req, res) => {
-  res.json(readJson('data/records.json'));
+app.get('/api/records', (req, res) => {
+  const records = readJson('data/records.json') as unknown[];
+  const limit = Math.min(Math.max(parseInt(String(req.query.limit), 10) || 20, 1), 100);
+  const page = Math.max(parseInt(String(req.query.page), 10) || 1, 1);
+  res.json({ items: records.slice((page - 1) * limit, page * limit), total: records.length, page, limit });
 });
 
 app.get('/api/analytics', (_req, res) => {

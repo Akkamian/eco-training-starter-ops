@@ -18,6 +18,7 @@ type RecordRow = {
   notes: string;
   history: Array<{ timestamp: string; message: string }>;
 };
+type RecordsPage = { items: RecordRow[]; total: number; page: number; limit: number };
 type SettingsPayload = {
   pollingMs: number;
   autoRefresh: boolean;
@@ -393,7 +394,10 @@ function DashboardPage({
   );
 }
 
-function TablePage({ records }: { records: RecordRow[] }) {
+function TablePage({ data, onPageChange }: { data: RecordsPage; onPageChange: (page: number) => void }) {
+  const { items: records, total, page, limit } = data;
+  const offset = (page - 1) * limit;
+  const pageCount = Math.max(Math.ceil(total / limit), 1);
   const [selectedId, setSelectedId] = useState(records[0]?.id ?? '');
 
   useEffect(() => {
@@ -417,7 +421,7 @@ function TablePage({ records }: { records: RecordRow[] }) {
 
       <section className="ops-records-grid">
         <article className="ops-panel ops-record-list">
-          {records.slice(0, 18).map((record, index) => {
+          {records.map((record, index) => {
             const meta = statusInfo(record.status);
             const isSelected = record.id === selectedRecord?.id;
             return (
@@ -428,7 +432,7 @@ function TablePage({ records }: { records: RecordRow[] }) {
                 onClick={() => setSelectedId(record.id)}
               >
                 <div className="ops-card-header">
-                  <strong>{formatRecordId(record, index)}</strong>
+                  <strong>{formatRecordId(record, offset + index)}</strong>
                   <span className={'ops-status-pill ' + meta.tone}>{meta.label}</span>
                 </div>
                 <div className="ops-record-meta">
@@ -442,6 +446,15 @@ function TablePage({ records }: { records: RecordRow[] }) {
               </button>
             );
           })}
+          <nav className="ops-pagination" aria-label="Pagination des dossiers">
+            <button type="button" onClick={() => onPageChange(page - 1)} disabled={page <= 1}>
+              Precedent
+            </button>
+            <span>Page {page} sur {pageCount}</span>
+            <button type="button" onClick={() => onPageChange(page + 1)} disabled={page >= pageCount}>
+              Suivant
+            </button>
+          </nav>
         </article>
 
         <aside className="ops-panel ops-record-detail">
@@ -450,7 +463,7 @@ function TablePage({ records }: { records: RecordRow[] }) {
               <div className="ops-section-header">
                 <div>
                   <p className="ops-eyebrow">Detail</p>
-                  <h2>{formatRecordId(selectedRecord, Math.max(selectedIndex, 0))}</h2>
+                  <h2>{formatRecordId(selectedRecord, offset + Math.max(selectedIndex, 0))}</h2>
                 </div>
                 <span className={'ops-status-pill ' + statusInfo(selectedRecord.status).tone}>
                   {statusInfo(selectedRecord.status).label}
@@ -689,6 +702,22 @@ function SettingsPage({ settings }: { settings: SettingsPayload }) {
   );
 }
 
+const RECORDS_PAGE_SIZE = 20;
+
+// L'état de la page vit au-dessus de RemotePage : changer de page change l'URL, donc relance le chargement.
+function TableRoute({ refreshKey }: { refreshKey: number }) {
+  const [page, setPage] = useState(1);
+
+  return (
+    <RemotePage<RecordsPage>
+      url={'/api/records?page=' + page + '&limit=' + RECORDS_PAGE_SIZE}
+      refreshKey={refreshKey}
+    >
+      {(data) => <TablePage data={data} onPageChange={setPage} />}
+    </RemotePage>
+  );
+}
+
 function Cockpit({
   dashboard,
   refreshKey,
@@ -717,14 +746,7 @@ function Cockpit({
               />
             }
           />
-          <Route
-            path="/table"
-            element={
-              <RemotePage<RecordRow[]> url="/api/records" refreshKey={refreshKey}>
-                {(records) => <TablePage records={records} />}
-              </RemotePage>
-            }
-          />
+          <Route path="/table" element={<TableRoute refreshKey={refreshKey} />} />
           <Route
             path="/analytics"
             element={
