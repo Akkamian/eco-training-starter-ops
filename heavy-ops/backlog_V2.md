@@ -185,4 +185,5 @@ La découpe du code par page (`React.lazy`) n'a pas été faite : elle ne se jus
 - **`scripts/lighthouse.mjs`** indique encore de mesurer sur `npm run dev` (http://localhost:5173) : à mettre à jour vers `npm run prod`.
 - **`cartographie_projet.md` et le support de présentation** : à aligner sur les chiffres de ce document.
 - **`/api/analytics`** n'est pas mis en cache : candidat, comme `records` et `settings`.
+- **Feuille de style d'impression** : l'évaluation GreenIT-Analysis de la page d'accueil montre une croix sur la bonne pratique « Fournir une feuille de style print ». Le frontend n'a aucun `@media print`, donc le constat est exact. Correction envisagée : un bloc `@media print` d'une quinzaine de lignes dans `ops.css` (masquer la barre latérale, la pagination et les boutons, passer en fond blanc et texte noir). Impact réel faible pour un tableau de bord interne rarement imprimé ; non réalisé.
 - **Défauts déjà présents, non corrigés** : dans les lignes d'équipe, le nom et « 45 dossiers actifs » sont collés ; débordement de 3 px de la page Table à 320 px de large.
