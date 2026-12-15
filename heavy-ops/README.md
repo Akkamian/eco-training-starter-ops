@@ -35,7 +35,19 @@ Frontend: http://localhost:5173
 
 Backend: http://localhost:4100
 
+### Lancement en mode production
+
+`npm run prod`
+
+Ce script construit le projet (`npm run build`), puis lance le backend avec `NODE_ENV=production` (plus de log de chaque requete) et le frontend compile.
+
+Frontend: http://localhost:4173 (les appels /api sont envoyes au backend sur le port 4100)
+
+Pour lancer les deux a la main : `npm run build`, puis `npm run start --workspace backend` et `npm run preview --workspace frontend` dans deux terminaux. Dans ce cas, definir `NODE_ENV=production` avant de lancer le backend (bash: `NODE_ENV=production npm run start --workspace backend`, PowerShell: `$env:NODE_ENV='production'` puis la meme commande).
+
 ## Mesure et outillage
+
+Mesurer sur la version production (voir ci-dessus) et non sur `npm run dev` : le serveur de developpement sert React en mode developpement et des modules non minifies (environ 1,7 Mo de JS transfere contre environ 58 Ko pour le build, mesures Lighthouse sur le dashboard). Les chiffres du serveur de developpement ne representent pas ce qu un utilisateur telechargerait.
 
 - Lighthouse sur dashboard
 - charge CPU et memoire dans le navigateur
