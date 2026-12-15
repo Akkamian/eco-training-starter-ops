@@ -27,7 +27,16 @@ Conditions de mesure : audit réalisé le 15/12/2026 sur la **version de product
 
 Les valeurs initiales viennent des rapports `heavy-ops/localhost_initial_*.report.html`, les valeurs finales des captures ci-dessus.
 
-Task manager de Chrome : non relevé lors de l'audit final (l'audit initial indiquait 5 % de CPU et 80 000 ko de mémoire au lancement, 54 500 ko au repos).
+Task manager de Chrome (page cockpit, colonne « Espace mémoire utilisé », relevé manuel au repos après l'audit) :
+
+| | Initial (dev) | Final (production) |
+|---|---:|---:|
+| CPU au repos | 0,7 % à chaque appel réseau (polling toutes les 5 s) | 0 à 0,2 % |
+| Mémoire au repos | 54 500 ko | 32 900 ko, puis 29 388 ko (la valeur fluctue) |
+| CPU au lancement de la page | 5 % | non relevé |
+| Mémoire au lancement de la page | 80 000 ko | non relevé |
+
+Réserves : relevé instantané non répété (pas de médiane sur plusieurs passages), et l'initial a été mesuré sur le serveur de développement (React en mode développement, 13 fichiers JS), le final sur le build de production. La baisse de mémoire n'est donc pas attribuable au seul code. Le CPU à peu près nul au repos s'explique en revanche directement par la suppression du polling (US1).
 
 ## GreenIt
 **Page d'accueil**  
