@@ -1,0 +1,59 @@
+name: Budget éco-conception
+
+# Mesure heavy-ops avec Lighthouse CI sur le build de production et publie les rapports.
+# Les seuils sont dans heavy-ops/lighthouserc.cjs (niveau « warn » : ils n'échouent pas le job).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'heavy-ops/**'
+      - '.github/workflows/eco-budget.yml'
+  pull_request:
+    paths:
+      - 'heavy-ops/**'
+      - '.github/workflows/eco-budget.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eco-budget-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eco-budget:
+    name: Budget éco / performance (Lighthouse CI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: heavy-ops
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: heavy-ops/package-lock.json
+
+      - run: npm ci
+
+      # Lighthouse CI a besoin de puppeteer-core pour le script de connexion (non ajouté au projet).
+      - run: npm install --no-save puppeteer-core@24
+
+      - name: Lighthouse CI (build de production)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: npx --yes @lhci/cli@0.17.0 autorun
+
+      - name: Publier les rapports Lighthouse
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: heavy-ops/lhci-reports
+          if-no-files-found: warn
