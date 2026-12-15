@@ -1,7 +1,11 @@
-import { readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 function walk(dir) {
+  // Un dossier absent (ex: assets/ apres suppression des images inutilisees) compte pour 0 fichier.
+  if (!existsSync(dir)) {
+    return { files: 0, bytes: 0 };
+  }
   let files = 0;
   let bytes = 0;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
