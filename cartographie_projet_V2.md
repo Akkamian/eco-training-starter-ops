@@ -115,8 +115,6 @@ Principe : les six US prévues sont faites, donc on classe les travaux restants 
 
 ![Roadmap v2](./resources/cartographie_projet_V2_roadmap.png)
 
-> L'image n'est pas encore à jour : elle affiche toujours `useMemo` (M5) et ne montre pas le budget éco en CI. La version texte ci-dessous fait foi. À retirer une fois l'image régénérée.
-
 <details>
 <summary>Version texte du même tableau (modifiable). En <strong>gras</strong> : ce qui change par rapport à la v1.</summary>
 
