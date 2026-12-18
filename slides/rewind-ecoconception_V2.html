@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ReWind — Éco-conception (V2)</title>
+<!--
+  V2 : la slide 6 (05) est remplacée par le contrôle des leviers sur ReWind au 18/12/2026. Les autres slides sont celles de la V1.
+  Deck de soutenance — brief « Cadrer un service numérique pour une mise en œuvre responsable ».
+  Fichier autonome : CSS et SVG inline, polices système, aucune ressource externe.
+  Navigation : flèches / PageUp / PageDown / Espace, F pour le plein écran.
+  Export PDF (depuis la racine du repo) :
+    msedge --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=slides/ReWind_V2.pdf file:///<chemin>/slides/rewind-ecoconception.html
+  DA : design system « Technique / Luminova green » de l'app ReWind (Watch Restoration Tracker).
+-->
+<style>
+  :root {
+    --bg: #12151a;
+    --surface: #1c2128;
+    --border: #2e353f;
+    --border-strong: #68737f;
+    --text: #e8edf2;
+    --text-secondary: #8b96a3;
+    --accent: #11e97e;
+    --accent-ink: #12151a;
+    --accent-secondary: #b8c4ce;
+    --success: #5fb5b0;
+    --warning: #c99a3e;
+    --danger-text: #e0686e;
+    --accent-warm: #c97c4c;
+    --accent-warm-text: #d98a5a;
+    --radius: 8px;
+    --radius-sm: 6px;
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b0d10; color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+  /* Scène 16:9 de 1280×720, mise à l'échelle de la fenêtre par le script en bas de page. */
+  .stage { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; transform: translate(-50%, -50%); }
+  .slide { display: none; position: absolute; inset: 0; flex-direction: column; padding: 48px 72px 28px; background: var(--bg); overflow: hidden; }
+  .slide.active { display: flex; }
+
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 40px; line-height: 1.15; font-weight: 600; text-wrap: balance; }
+  .eyebrow { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-secondary); margin-bottom: var(--space-3); }
+  .eyebrow b { color: var(--accent-text, var(--accent)); font-weight: 600; margin-right: 6px; }
+  .lead { margin-top: var(--space-3); font-size: 19px; line-height: 1.5; color: var(--text-secondary); max-width: 1000px; }
+  .body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-5); min-height: 0; padding-bottom: var(--space-3); }
+  .foot { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: var(--space-3); }
+  .foot .brand { color: var(--accent); font-weight: 600; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-5); }
+  .card h3 { font-size: 20px; font-weight: 600; margin-bottom: var(--space-2); }
+  .card p { font-size: 16px; line-height: 1.5; color: var(--text-secondary); }
+  .grid { display: grid; gap: var(--space-4); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 16px; margin-bottom: var(--space-3); }
+  .icon { width: 36px; height: 36px; margin-bottom: var(--space-3); fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  .badge { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .badge.measured { color: var(--success); border-color: var(--success); background: rgba(95,181,176,.12); }
+  .badge.design { color: var(--accent-warm-text); border-color: var(--accent-warm); background: rgba(201,124,76,.12); }
+  .badge.done { color: var(--accent); border-color: var(--accent); background: rgba(17,233,126,.1); }
+  .badge.out { color: var(--text-secondary); border-color: var(--border-strong); }
+
+  /* Titre et conclusion */
+  .hero { justify-content: center; }
+  .hero .body { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-7); }
+  .hero h1 { font-size: 88px; letter-spacing: -.02em; margin-bottom: var(--space-3); }
+  .hero h1 span { color: var(--accent); }
+  .tagline { font-size: 26px; color: var(--accent-secondary); margin-bottom: var(--space-5); }
+  .hero .lead { font-size: 18px; max-width: 700px; }
+  .meta { margin-top: var(--space-6); font-size: 15px; color: var(--text-secondary); }
+  .meta b { color: var(--text); font-weight: 600; }
+  .dial { width: 330px; height: 330px; flex: none; }
+
+  /* Méthode */
+  .flow { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; }
+  .flow .step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .flow .step small { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); }
+  .flow .step strong { font-size: 22px; font-weight: 600; }
+  .flow .step.mirror { border-color: var(--success); }
+  .flow .step.goal { border-color: var(--accent); }
+  .flow .arrow { align-self: center; text-align: center; color: var(--accent); font-size: 24px; }
+  .callout { font-size: 20px; padding: var(--space-4) var(--space-5); border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
+  .note { font-size: 15px; color: var(--text-secondary); }
+
+  /* Diagnostic */
+  .diag { display: grid; grid-template-columns: 730px 1fr; gap: var(--space-5); align-items: stretch; }
+  .cmp { padding: var(--space-4) var(--space-5); }
+  .cmp .row { display: grid; grid-template-columns: 130px 1fr 1fr; gap: var(--space-5); padding: 10px 0; border-bottom: 1px solid var(--border); align-items: center; }
+  .cmp .row:last-child { border-bottom: 0; }
+  .cmp .head { font-size: 14px; color: var(--text-secondary); padding-top: 0; }
+  .cmp .head b { color: var(--text); font-weight: 600; }
+  .cmp .lab { font-size: 15px; color: var(--text-secondary); }
+  .val { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .val small { font-size: 15px; font-weight: 500; color: var(--text-secondary); margin-left: 4px; }
+  .val.ok { color: var(--accent); }
+  .val.bad { color: var(--warning); }
+  .bar { height: 6px; margin-top: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; min-width: 3px; border-radius: 3px; }
+  .bar i.ok { background: var(--accent); }
+  .bar i.bad { background: var(--warning); }
+  .finds { display: flex; flex-direction: column; gap: var(--space-3); }
+  .find { padding: var(--space-4) var(--space-5); flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .find h3 { font-size: 17px; margin-bottom: 4px; }
+  .find p { font-size: 15px; }
+  .find b { color: var(--text); font-weight: 600; }
+  .src { font-size: 13px; color: var(--text-secondary); }
+
+  .badge.transfer { color: var(--accent); border-color: var(--accent); background: rgba(17,233,126,.1); }
+  .bridge .card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: var(--space-4) var(--space-5); }
+  .bridge h3 { margin: 0; }
+  .plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; width: 100%; }
+  .plist li { border-top: 1px solid var(--border); padding-top: 8px; font-size: 16px; line-height: 1.35; }
+  .plist b { display: block; color: var(--text); font-weight: 600; }
+  .plist span { display: block; color: var(--text-secondary); font-size: 15px; }
+  .plist em { display: block; margin-top: 2px; font-style: normal; font-weight: 600; font-size: 15px; color: var(--accent); }
+  .bridge .c3 .plist em { color: var(--accent-warm-text); }
+
+  .bridge.v2 { grid-template-columns: 0.78fr 1.1fr 1.12fr; }
+  .bridge.v2 .card { gap: 8px; padding: var(--space-4); }
+  .bridge.v2 .card h3 { font-size: 18px; }
+  .bridge.v2 .plist { gap: 6px; }
+  .bridge.v2 .plist li { font-size: 14px; line-height: 1.3; padding-top: 6px; }
+  .bridge.v2 .plist span { font-size: 13px; }
+  .bridge.v2 .plist em { font-size: 13px; margin-top: 1px; }
+  .bridge.v2 .plist em.st-ok { color: var(--accent); }
+  .bridge.v2 .plist em.st-part { color: var(--warning); }
+  .bridge.v2 .plist em.st-no { color: var(--danger-text); }
+  .bridge.v2 .plist em.st-nm { color: var(--text-secondary); }
+  .bridge.v2 .plist b { font-size: 15px; }
+  .bridge.v2 .c1 .plist em { color: var(--accent); }
+  .bridge.v2 .c1 .plist em.st-no { color: var(--danger-text); }
+
+  /* Tableaux */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 17px; }
+  .tbl th { text-align: left; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); font-weight: 600; padding: 0 var(--space-3) var(--space-2); border-bottom: 1px solid var(--border-strong); }
+  .tbl td { padding: 11px var(--space-3); border-bottom: 1px solid var(--border); vertical-align: middle; line-height: 1.35; }
+  .tbl td:first-child { font-weight: 600; }
+  .tbl .sub { display: block; font-weight: 400; font-size: 14px; color: var(--text-secondary); }
+  .tbl .tgt { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+  .tbl.compact { font-size: 16px; }
+  .tbl.compact td { padding: 7px var(--space-3); }
+  .tbl .us { color: var(--accent); font-weight: 700; }
+  .prio-h { color: var(--accent); font-weight: 600; }
+  .prio-m { color: var(--warning); font-weight: 600; }
+
+  /* Roadmap */
+  .road { display: grid; grid-template-columns: 128px repeat(6, 1fr); gap: 6px; font-size: 14px; line-height: 1.35; }
+  .road .m { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); text-align: center; padding: 6px 0; font-weight: 700; font-size: 15px; color: var(--accent); }
+  .road .lane { display: flex; align-items: center; padding: 0 var(--space-3); border-radius: var(--radius-sm); font-weight: 600; font-size: 15px; border-left: 3px solid; background: var(--surface); }
+  .road .lane.ux { border-color: var(--accent-secondary); }
+  .road .lane.dev { border-color: var(--accent); }
+  .road .lane.qa { border-color: var(--success); }
+  .road .lane.pil { border-color: var(--accent-warm); }
+  .road .c { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 9px; min-height: 80px; color: var(--accent-secondary); }
+  .road .c span { display: block; }
+  .road .c span + span { margin-top: 5px; }
+  .road .c span::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--border-strong); margin-right: 6px; vertical-align: middle; }
+  .road .c.empty { background: transparent; border-style: dashed; }
+  .road .c .done { color: var(--accent); font-weight: 600; }
+  .road .c .done::before { background: var(--accent); }
+  .road.v2 .c { font-size: 13px; line-height: 1.3; padding: 7px 8px; min-height: 70px; }
+  .road.v2 .c span::before { display: none; }
+  .road.v2 .c span + span { margin-top: 4px; }
+  .road.v2 .c .part { color: var(--warning); }
+  .road.v2 .c .todo { color: var(--text-secondary); }
+  .road.v2 .c .drop { color: var(--text-secondary); text-decoration: line-through; }
+  .tbl.res td { font-size: 14px; padding: 6px var(--space-3); }
+  .tbl.res td:first-child { font-size: 15px; }
+  .tbl.res .st-ok { color: var(--accent); font-weight: 600; }
+  .tbl.res .st-no { color: var(--danger-text); font-weight: 600; }
+  .legend { display: flex; gap: var(--space-5); font-size: 14px; color: var(--text-secondary); }
+  .legend b { color: var(--accent); }
+
+  /* KPI */
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+  .kpi { padding: var(--space-4) var(--space-5); }
+  .kpi small { display: block; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); margin-bottom: 6px; }
+  .kpi .from { font-size: 20px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .kpi .to { font-size: 34px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .kpi .arrow { color: var(--accent-secondary); margin: 0 8px; font-size: 24px; }
+  .kpi .delta { display: block; font-size: 14px; color: var(--success); margin-top: 4px; }
+  .kpi .eq { display: block; font-size: 16px; color: var(--text); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .kpi .eq b { color: var(--accent); }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { height: auto; background: var(--bg); }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .stage { position: static; width: 1280px; height: auto; transform: none !important; }
+    .slide { display: flex !important; position: relative; width: 1280px; height: 720px; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+
+<!-- 0 — Titre -->
+<section class="slide hero">
+  <div class="body">
+    <div>
+      <p class="eyebrow">Projet de fin de formation CDA · Éco-conception</p>
+      <h1>Re<span>Wind</span></h1>
+      <p class="tagline">Toutes vos restaurations de montres à portée de main</p>
+      <p class="lead">Une application dédiée aux passionnés et horlogers amateurs pour consigner leurs projets de restauration avec des photos à chaque étape, les informations clés sur la montre et des comparatifs de performance du mouvement avant/après, puis suivre leurs reventes.</p>
+      <p class="meta"><b>Cadrage éco-conception</b> : de l'ACV flash au plan d'action sur 6 mois<br>Clément Martin · Simplon.co · 6 novembre 2026</p>
+    </div>
+    <svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="94" fill="#1c2128" stroke="#2e353f" stroke-width="2"/>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="#68737f" stroke-width=".8"/>
+      <g stroke="#11e97e" stroke-linecap="round">
+        <g stroke-width="4"><path d="M100 18v16"/><path d="M182 100h-16"/><path d="M100 182v-16"/><path d="M18 100h16"/></g>
+        <g stroke-width="2" transform="translate(100 100)">
+          <path d="M0 -82v-9" transform="rotate(30)"/><path d="M0 -82v-9" transform="rotate(60)"/><path d="M0 -82v-9" transform="rotate(120)"/><path d="M0 -82v-9" transform="rotate(150)"/>
+          <path d="M0 -82v-9" transform="rotate(210)"/><path d="M0 -82v-9" transform="rotate(240)"/><path d="M0 -82v-9" transform="rotate(300)"/><path d="M0 -82v-9" transform="rotate(330)"/>
+        </g>
+      </g>
+      <path d="M100 100L100 44" stroke="#e8edf2" stroke-width="4" stroke-linecap="round" transform="rotate(300 100 100)"/>
+      <path d="M100 100L100 30" stroke="#e8edf2" stroke-width="3" stroke-linecap="round" transform="rotate(60 100 100)"/>
+      <circle cx="100" cy="100" r="5" fill="#11e97e"/>
+    </svg>
+  </div>
+</section>
+
+<!-- 01 — Le projet -->
+<section class="slide">
+  <header>
+    <p class="eyebrow"><b>01</b> Le projet</p>
+    <h1>Une application pour les horlogers amateurs</h1>
+    <p class="lead">ReWind permettra aux restaurateurs de montres de documenter leurs projets, de la photo du démontage du mouvement au comparatif avant/après.</p>
+  </header>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card">
+        <svg class="icon" viewBox="0 0 36 36"><rect x="4" y="10" width="28" height="19" rx="3"/><circle cx="18" cy="19.5" r="5.5"/><path d="M12 10l2-4h8l2 4"/></svg>
+        <h3>Documentation photographique</h3>
+        <p>Photos des étapes de démontage et de remontage du mouvement.</p>
+      </div>
+      <div class="card">
+        <svg class="icon" viewBox="0 0 36 36"><path d="M6 8h24M6 16h24M6 24h14"/><circle cx="28" cy="26" r="4"/></svg>
+        <h3>Catalogage technique</h3>
+        <p>Marque, modèle, type de montre et données techniques.</p>
+      </div>
+      <div class="card">
+        <svg class="icon" viewBox="0 0 36 36"><rect x="4" y="8" width="11" height="20" rx="2"/><rect x="21" y="8" width="11" height="20" rx="2"/><path d="M16 18h4"/></svg>
+        <h3>Comparatifs et historique</h3>
+        <p>Précision avant/après, suivi des interventions, données de revente.</p>
+      </div>
+    </div>
+    <p class="note"><span class="badge design">En développement</span>&nbsp; ReWind est largement codée mais pas encore déployée : aucune mesure d'usage n'existe, seul son code est analysé.</p>
+  </div>
+  <footer class="foot"><span><span class="brand">ReWind</span> · éco-conception</span><span>2 / 10</span></footer>
+</section>
+
+<!-- 02 — Leviers d'impact anticipés -->
+<section class="slide">
+  <header>
+    <p class="eyebrow"><b>02</b> Leviers d'impact anticipés</p>
+    <h1>Où ReWind risque de peser sur l'environnement</h1>
+    <p class="lead">Ces risques ont été identifiés dès la conception de ReWind.</p>
+  </header>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card"><span class="num">1</span><h3>Photos haute résolution</h3><p>Les photos d'étapes, conservées sans compression ni format moderne, alourdiraient le stockage et les transferts.</p></div>
+      <div class="card"><span class="num">2</span><h3>Synchronisation excessive</h3><p>Une synchronisation trop fréquente des données de suivi multiplierait les requêtes inutiles entre appareils.</p></div>
+      <div class="card"><span class="num">3</span><h3>Galeries chargées en entier</h3><p>Charger des collections entières de montres, au lieu des seuls éléments nécessaires, gaspillerait données et mémoire.</p></div>
+      <div class="card"><span class="num">4</span><h3>Parcours utilisateur trop sinueux</h3><p>Multiplier les étapes des parcours de création ou d'édition ajouterait écrans, des requêtes et des saisies superflus.</p></div>
+    </div>
+    <p class="note"><span class="badge design">Hypothèses de conception</span>&nbsp; Ces hypothèses sont confrontées aux constats de heavy-ops à la section 05 : certaines y sont testées, les autres deviennent des règles de conception.</p>
+  </div>
+  <footer class="foot"><span><span class="brand">ReWind</span> · éco-conception</span><span>3 / 10</span></footer>
+</section>
+
+<!-- 03 — Méthode -->
+<section class="slide">
+  <header>
+    <p class="eyebrow"><b>03</b> Méthode</p>
+    <h1>Un repo miroir pour mesurer et tester</h1>
+    <p class="lead">ReWind est largement codée, mais pas déployée : son usage ne peut pas être mesuré. Pour tester des optimisations avec des mesures avant/après, on s'appuie sur <b style="color:var(--text)">heavy-ops</b>, un repo pédagogique de la catégorie « Dashboard / outil métier » qui partage les mêmes briques : authentification, tableau de bord, table de données volumineuse, page d'analyse, paramètres.</p>
+  </header>
+  <div class="body">
+    <div class="flow">
+      <div class="step goal"><small>Service visé</small><strong>ReWind</strong></div>
+      <div class="arrow">→</div>
+      <div class="step"><small>Catégorie</small><strong>Dashboard / outil métier</strong></div>
+      <div class="arrow">→</div>
+      <div class="step mirror"><small>Repo miroir</small><strong>heavy-ops</strong></div>
+      <div class="arrow">→</div>
+      <div class="step"><small>Démarche</small><strong>ACV flash puis plan d'action sur 6 mois</strong></div>
+    </div>
+    <p class="callout">Ce qui est mesuré sur heavy-ops devient une grille de contrôle et une règle de conception pour ReWind.</p>
+    <p class="note">Mesures : EcoIndex, GreenIt-Analysis, Lighthouse. L'ACV flash porte sur ReWind (code et conception) ; heavy-ops sert de banc d'essai pour les mesures avant/après.</p>
+  </div>
+  <footer class="foot"><span><span class="brand">ReWind</span> · éco-conception</span><span>4 / 10</span></footer>
+</section>
+
+<!-- 04 — Diagnostic -->
+<section class="slide">
+  <header>
+    <p class="eyebrow"><b>04</b> Diagnostic &nbsp;<span class="badge measured">Mesuré sur heavy-ops</span></p>
+    <h1>Un cockpit 150 fois plus lourd que la page d'accueil</h1>
+  </header>
+  <div class="body">
+    <div class="diag">
+      <div class="card cmp">
+        <div class="row head"><span></span><span><b>Page d'accueil</b> · note A</span><span><b>Vue cockpit</b> · note C</span></div>
+        <div class="row"><span class="lab">Poids de page</span>
+          <div><div class="val ok">13<small>Ko</small></div><div class="bar"><i class="ok" style="width:.65%"></i></div></div>
+          <div><div class="val bad">2 013<small>Ko</small></div><div class="bar"><i class="bad" style="width:100%"></i></div></div></div>
+        <div class="row"><span class="lab">EcoIndex</span>
+          <div><div class="val ok">93,65</div><div class="bar"><i class="ok" style="width:93.65%"></i></div></div>
+          <div><div class="val bad">69,73</div><div class="bar"><i class="bad" style="width:69.73%"></i></div></div></div>
+        <div class="row"><span class="lab">Éléments DOM</span>
+          <div><div class="val ok">21</div><div class="bar"><i class="ok" style="width:5.7%"></i></div></div>
+          <div><div class="val bad">366</div><div class="bar"><i class="bad" style="width:100%"></i></div></div></div>
+        <div class="row"><span class="lab">Requêtes</span>
+          <div><div class="val ok">21</div><div class="bar"><i class="ok" style="width:95.5%"></i></div></div>
+          <div><div class="val bad">22</div><div class="bar"><i class="bad" style="width:100%"></i></div></div></div>
+      </div>
+      <div class="finds">
+        <div class="card find"><h3>Polling intensif</h3><p><b>4 appels API toutes les 5 s</b>, soit 48 requêtes par minute.</p></div>
+        <div class="card find"><h3>Chargement intégral des données</h3><p><b>4 endpoints appelés au montage</b> et liste complète chargée d'un coup, sans pagination.</p></div>
+        <div class="card find"><h3>Cache HTTP désactivé</h3><p><b>« no-store » sur toutes les routes</b> : aucune mise en cache côté client.</p></div>
+      </div>
+    </div>
+    <p class="src">Source : EcoIndex, GreenIt-Analysis, Lighthouse (performance 60/100), mesures du 11/06/2026.</p>
+  </div>
+  <footer class="foot"><span><span class="brand">ReWind</span> · éco-conception</span><span>5 / 10</span></footer>
+</section>
+
+<!-- 05 — Du repo miroir à ReWind (V2 : contrôle sur ReWind au 18/12/2026) -->
+<section class="slide">
+  <header>
+    <p class="eyebrow"><b>05</b> Du repo miroir à ReWind</p>
+    <h1>Annoncé pour ReWind : ce qui est vérifié</h1>
+    <p class="lead" style="font-size:16px;margin-top:6px">ReWind a été codée avant les US 2 à 6 : ces constats servent de grille de contrôle, appliquée le 18/12/2026 au code et à un build local.</p>
+  </header>
+  <div class="body" style="justify-content:flex-start;gap:var(--space-3);padding-top:var(--space-3)">
+    <div class="grid g3 bridge v2">
+      <div class="card c1">
+        <span class="badge measured">Testé sur heavy-ops</span>
+        <h3>Leviers ReWind confirmés</h3>
+        <ul class="plist">
+          <li><b>Réduire la synchronisation</b><span>US1 · polling remplacé par un rafraîchissement à la demande</span><em>48 req/min → aucun appel périodique</em></li>
+          <li><b>Charger à la demande</b><span>US2 chargement par page · US3 pagination</span><em>JSON à l'arrivée 156 → 8,5 Ko (−94,6 %) · Table −84 % d'octets</em></li>
+          <li><b>Réduire le DOM</b><span>cible &lt; 100 éléments</span><em class="st-no">Non atteint : cockpit 366 → 366</em></li>
+          <li><b>À lire avec prudence</b><span>une grande part du gain de performance vient du passage du serveur de développement à la production</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="badge transfer">Contrôlé sur ReWind</span>
+        <h3>Constats heavy-ops non anticipés</h3>
+        <ul class="plist">
+          <li><b>Build de production</b><span>US5 · JS minifié et découpé par vue, 85 Ko compressés</span><em class="st-ok">Conforme</em></li>
+          <li><b>Logs de prod</b><span>US6 · aucun log par requête ; niveau non réglé pour la prod</span><em class="st-ok">Conforme, non configuré</em></li>
+          <li><b>Cache HTTP</b><span>US6 · ni règle .htaccess, ni en-tête sur les photos</span><em class="st-no">Non appliqué</em></li>
+          <li><b>CSS mobile first</b><span>US4 · 10 règles min-width pour 9 max-width</span><em class="st-part">Partiel</em></li>
+          <li><b>Vue cockpit simplifiée</b><span>DOM et re-renders non comptés ; bouton en double</span><em class="st-nm">Non mesuré</em></li>
+        </ul>
+      </div>
+      <div class="card c3">
+        <span class="badge design">Règle de conception</span>
+        <h3>Leviers non testables sur heavy-ops</h3>
+        <ul class="plist">
+          <li><b>Photos : WebP et redimensionnement</b><span>1 600 px maximum, qualité 0,8</span><em class="st-ok">Conforme (dans le code)</em></li>
+          <li><b>Photos : lazy loading</b><span>présent dans la galerie, absent des miniatures du tableau de bord</span><em class="st-part">Partiel</em></li>
+          <li><b>Photos : −60 % de poids visé</b><span>aucune photo réelle comparée avant/après</span><em class="st-nm">Non mesuré</em></li>
+          <li><b>Formulaire de consignation</b><span>création d'une montre en 2 écrans (4 maximum)</span><em class="st-ok">Conforme pour la création</em></li>
+          <li><b>Hébergement sobre</b><span>serveur en France, données (N0C) a priori en Suisse ; pas de CDN ; énergie à vérifier</span><em class="st-nm">Non vérifié</em></li>
+        </ul>
+      </div>
+    </div>
+    <p class="callout" style="font-size:16px;padding:8px var(--space-4)">Sur 10 points : 4 conformes, 2 partiels, 1 non appliqué, 2 non mesurés, 1 non vérifié. À corriger d'abord : miniatures, logo, cache.</p>
+  </div>
+  <footer class="foot"><span><span class="brand">ReWind</span> · éco-conception</span><span>6 / 10</span></footer>
+</section>
+
+<!-- 06 — Plan d'action (V2 : état au 15/12/2026) -->
+<section class="slide">
+  <header>
+    <p class="eyebrow"><b>06</b> Plan d'action</p>
+    <h1>Roadmap sur 6 mois : état au 15/12/2026</h1>
+    <p class="lead" style="font-size:16px;margin-top:6px">Les 6 user stories sont faites en 6 semaines au lieu de 6 mois. Restent le parcours cockpit simplifié, l'audit du contraste et la mesure du CPU.</p>
+  </header>
+  <div class="body" style="gap:var(--space-3)">
+    <div class="road v2">
+      <div></div><div class="m">M1</div><div class="m">M2</div><div class="m">M3</div><div class="m">M4</div><div class="m">M5</div><div class="m">M6</div>
+
+      <div class="lane ux">UI / UX</div>
+      <div class="c"><span class="todo">○ Audit du contraste, décalé en M3</span></div>
+      <div class="c"><span class="todo">○ Parcours cockpit simplifié, non commencé</span></div>
+      <div class="c empty"></div>
+      <div class="c"><span class="part">◐ CSS mobile first (US4), fait en M2</span></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+
+      <div class="lane dev">Développement</div>
+      <div class="c"><span class="done">✔ Suppression du polling (US1)</span></div>
+      <div class="c"><span class="part">◐ Pagination backend (US3)</span><span class="todo">○ Code du parcours simplifié</span></div>
+      <div class="c"><span class="done">✔ Chargement à la demande (US2)</span><span class="done">✔ Assets inutilisés supprimés</span></div>
+      <div class="c"><span class="done">✔ Cache HTTP (US6)</span><span class="todo">= Lazy loading (US2), déjà fait en M3</span></div>
+      <div class="c"><span class="drop">✕ useMemo, abandonné</span><span class="done">✔ Logs de debug coupés (US6)</span></div>
+      <div class="c"><span class="part">◐ Bundle JS de production (US5), sans code</span></div>
+
+      <div class="lane qa">Mesure et qualité</div>
+      <div class="c"><span class="done">✔ KPI fixés par US</span><span class="done">✔ Mesure initiale</span></div>
+      <div class="c"><span class="part">◐ Budget éco en CI (ajout), testé en local</span></div>
+      <div class="c"><span class="part">◐ Ressources analysées, pas les usages</span></div>
+      <div class="c"><span class="part">◐ Sobriété : volume mesuré, CPU partiel</span></div>
+      <div class="c"><span class="part">◐ Non-régression visuelle, hors dépôt</span></div>
+      <div class="c"><span class="done">✔ Comparatif avant/après</span><span class="part">◐ KPI : 3 cibles non atteintes</span></div>
+
+      <div class="lane pil">Pilotage et contenu</div>
+      <div class="c"><span class="done">✔ Roadmap et backlog diffusés</span></div>
+      <div class="c"><span class="done">✔ Backlog, audit final et cartographie v2</span></div>
+      <div class="c"><span class="todo">○ Rétro Sprint Vert</span></div>
+      <div class="c"><span class="part">◐ Retour d'expérience : chiffres prêts</span></div>
+      <div class="c"><span class="todo">○ Vidéo tuto Git + EcoIndex</span></div>
+      <div class="c"><span class="part">◐ Soutenance : support V2 en cours</span></div>
+    </div>
+    <p class="legend"><span><b>✔</b> réalisé</span><span>◐ partiel ou en cours</span><span>○ à faire</span><span>✕ abandonné</span><span>US = user story · M1 = novembre 2026 (hypothèse)</span></p>
+  </div>
+  <footer class="foot"><span><span class="brand">ReWind</span> · éco-conception</span><span>7 / 10</span></footer>
+</section>
+
+<!-- 07 — Backlog et KPI (V2 : colonne Résultat, au 15/12/2026) -->
+<section class="slide">
+  <header>
+    <p class="eyebrow"><b>07</b> Backlog et KPI</p>
+    <h1>6 user stories : KPI, cible et résultat</h1>
+  </header>
+  <div class="body" style="gap:var(--space-3)">
+    <table class="tbl compact res">
+      <thead><tr><th>User story</th><th>KPI</th><th>Cible</th><th>Résultat (15/12/2026)</th><th>Priorité</th></tr></thead>
+      <tbody>
+        <tr><td><span class="us">US1</span> Rafraîchissement à la demande</td><td>Requêtes API / min</td><td class="tgt">48 → &lt; 5</td><td><span class="st-ok">Atteinte</span> · aucun appel périodique</td><td class="prio-h">Haute</td></tr>
+        <tr><td><span class="us">US2</span> Chargement par page</td><td>Poids page cockpit</td><td class="tgt">2 013 → &lt; 600 Ko</td><td><span class="st-ok">Atteinte ¹</span> · 1 718 → 70,3 Ko ; données à l'arrivée −94,6 %</td><td class="prio-h">Haute</td></tr>
+        <tr><td><span class="us">US3</span> Pagination backend</td><td>Éléments DOM</td><td class="tgt">366 → &lt; 100</td><td><span class="st-no">Non atteinte</span> · DOM de la Table 274 → 298 ; octets −84 %</td><td class="prio-h">Haute</td></tr>
+        <tr><td><span class="us">US4</span> CSS mobile first</td><td>Poids CSS</td><td class="tgt">~12 → &lt; 8 Ko</td><td><span class="st-no">Non atteinte</span> · CSS −5,9 % (le build faisait déjà 7,45 Ko)</td><td class="prio-h">Haute</td></tr>
+        <tr><td><span class="us">US5</span> Bundle JS de production</td><td>JS transféré</td><td class="tgt">1,66 Mo → &lt; 500 Ko</td><td><span class="st-ok">Atteinte ¹</span> · 1 708 → 58,4 Ko, sans modifier le code</td><td class="prio-m">Moyenne</td></tr>
+        <tr><td><span class="us">US6</span> Cache HTTP et logs de prod</td><td>Lighthouse Best Practices</td><td class="tgt">→ 100/100</td><td><span class="st-ok">Atteinte ²</span> · 96 → 100</td><td class="prio-m">Moyenne</td></tr>
+      </tbody>
+    </table>
+    <p class="src">¹ Gain dû au passage du serveur de développement au build de production, pas au code. ² Dû à l'ajout d'un favicon, pas au cache ni aux logs. Mesures sur heavy-ops avec EcoIndex, GreenIt-Analysis et Lighthouse.</p>
+  </div>
+  <footer class="foot"><span><span class="brand">ReWind</span> · éco-conception</span><span>8 / 10</span></footer>
+</section>
+
+<!-- 08 — Bénéfices -->
+<section class="slide">
+  <header>
+    <p class="eyebrow"><b>08</b> Bénéfices mesurés &nbsp;<span class="badge measured">Résultats mesurés sur heavy-ops, 15/12/2026</span></p>
+    <h1>Un impact environnemental qui devient un KPI</h1>
+  </header>
+  <div class="body">
+    <div class="kpis">
+      <div class="card kpi"><small>Émissions (GES)</small><span class="from">1,61</span><span class="arrow">→</span><span class="to" style="color:var(--warning)">1,36</span> <span class="delta">gCO2e par vue cockpit · −15 % · cible &lt; 1,0 non atteinte</span><span class="eq">Au trafic de ReWind : ≈ <b>12 à 60 km</b> en voiture évités par an</span></div>
+      <div class="card kpi"><small>Consommation d'eau</small><span class="from">2,41</span><span class="arrow">→</span><span class="to" style="color:var(--warning)">2,04</span> <span class="delta">cl par vue cockpit · −15 % · cible &lt; 1,5 non atteinte</span><span class="eq">Au trafic de ReWind : ≈ <b>1 à 5 douches</b> économisées par an</span></div>
+      <div class="card kpi"><small>EcoIndex</small><span class="from">69,73</span><span class="arrow">→</span><span class="to">81,9</span> <span class="delta">note C → A · cible ≥ 80 atteinte</span></div>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3>Économies d'énergie</h3><p>Moins de requêtes et de calcul, côté serveur comme côté navigateur.</p></div>
+      <div class="card"><h3>Cycle de vie</h3><p>Moins de ressources serveur : durée de vie des équipements prolongée, moins de déchets numériques.</p></div>
+      <div class="card"><h3>Scalabilité durable</h3><p>Le coût environnemental croît moins vite que l'usage du service.</p></div>
+    </div>
+    <p class="note">Mesures sur heavy-ops (vue cockpit) : initial en développement, final en production, donc une partie de l'écart tient au changement d'environnement. Aucune mesure d'usage sur ReWind.<br>Équivalences : ordres de grandeur pour 800 sessions par mois (100 utilisateurs × 8) et 1 à 5 vues par session ; voiture ≈ 0,2 kgCO2e/km, douche ≈ 35 l.</p>
+  </div>
+  <footer class="foot"><span><span class="brand">ReWind</span> · éco-conception</span><span>9 / 10</span></footer>
+</section>
+
+<!-- 09 — Conclusion -->
+<section class="slide hero">
+  <div class="body">
+    <div>
+      <p class="eyebrow">Conclusion</p>
+      <h1 style="font-size:52px">Une restauration horlogère plus <span>légère</span>, mesurable et durable</h1>
+      <p class="lead" style="margin-top:var(--space-5)">ReWind est largement codée, pas encore déployée. Les constats de <b>heavy-ops</b> ont servi à la contrôler : son code est déjà léger et sans requête périodique. Restent à corriger <b style="color:var(--accent)">le poids des photos</b> (miniatures, logo), <b style="color:var(--accent)">le cache HTTP</b>, et à <b style="color:var(--accent)">mesurer avant et après</b> sur de vraies photos.</p>
+      <p class="meta">Dépôt : <b>github.com/Akkamian/eco-training-starter-ops</b><br>Clément Martin · Simplon.co</p>
+    </div>
+    <svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="94" fill="#1c2128" stroke="#2e353f" stroke-width="2"/>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="#68737f" stroke-width=".8"/>
+      <g stroke="#11e97e" stroke-linecap="round" stroke-width="4"><path d="M100 18v16"/><path d="M182 100h-16"/><path d="M100 182v-16"/><path d="M18 100h16"/></g>
+      <path d="M100 100L100 44" stroke="#e8edf2" stroke-width="4" stroke-linecap="round" transform="rotate(300 100 100)"/>
+      <path d="M100 100L100 30" stroke="#e8edf2" stroke-width="3" stroke-linecap="round" transform="rotate(60 100 100)"/>
+      <circle cx="100" cy="100" r="5" fill="#11e97e"/>
+    </svg>
+  </div>
+  <footer class="foot"><span><span class="brand">ReWind</span> · deck sobre : 38 Ko, aucune police web, aucune image externe</span><span>10 / 10</span></footer>
+</section>
+
+</main>
+<script>
+  (function () {
+    var stage = document.getElementById('stage');
+    var slides = Array.prototype.slice.call(stage.querySelectorAll('.slide'));
+    var i = 0;
+    function show(n) {
+      i = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+      try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+    }
+    function fit() {
+      var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+      stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    }
+    document.addEventListener('keydown', function (e) {
+      var k = e.key;
+      if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); show(i + 1); }
+      else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); show(i - 1); }
+      else if (k === 'Home') show(0);
+      else if (k === 'End') show(slides.length - 1);
+      else if (k === 'f' || k === 'F') {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      }
+    });
+    window.addEventListener('resize', fit);
+    fit();
+    show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+  })();
+</script>
+</body>
+</html>
